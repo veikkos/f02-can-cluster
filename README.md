@@ -18,12 +18,11 @@ _Click the image to see the gallery_
 - Lights, indicators, handbrake, doors, boot and bonnet
 - DSC and traction control lamps and messages
 - Cruise control with the set speed
+- Adaptive cruise control: distance bars, vehicle ahead and the take-over warning. The cluster has to be coded for ACC.
 - EfficientDynamics energy recovery
 - On-board computer (BC) button
 - Time and date
 - Warning symbols, see the [gallery](gallery)
-
-Not yet supported: the adaptive cruise control display.
 
 Known limitations:
 

@@ -293,6 +293,15 @@ bool canSendHighBeamAssist() {
 //   byte 5     0x96 cruise symbol, 0x80 in limiter mode, bit 1 makes LIM blink
 //   bytes 6-7  set speed * 16, the low two bits are the mode:
 //              0 cruise, 1 off, 2 limiter (LIM and the limit), 3 "Cruise control failure"
+//
+// ACC (found on the bench, needs a cluster coded for it: 3003 LDM_VERBAUT = acc, and the 0x289/0x33B
+// receivers on in 3004):
+//   mode 2 with a real set speed turns ACC on. A nonsense set speed only flashes the ACC symbols.
+//   byte 3     0x20 shows the distance bars, bits 2-3 = distance 1-4 (0x20, 0x24, 0x28, 0x2C)
+//   byte 5     0x40 lanes, 0x20 orange car (vehicle ahead), bit 0 blinks the orange car,
+//              0x10 animates the bars one at a time (searching), 0x80 hides everything
+//   byte 4     about 0x19-0x25 turns the car red and blinking
+//   There is no green cruise symbol in ACC mode, the set speed marker stays.
 bool canSendCruiseControl() {
     static bool limiter = false;
     static bool limit_exceeded = false;
@@ -312,7 +321,9 @@ bool canSendCruiseControl() {
     }
     if (show_number && millis() - changed_ms >= 3000) show_number = false;
 
+    const auto& acc = s_input.cruise.acc;
     uint8_t marker = 0xE0;
+    uint8_t distance = 0xE0;
     uint8_t symbol = 0x00;
     uint16_t set_speed = 0x01EC;
     uint8_t mode = 0;
@@ -322,6 +333,11 @@ bool canSendCruiseControl() {
         if (speed > 0) {
             marker = show_number ? 0x26 : 0x22;
             set_speed = speed * 16;
+            if (acc.distance > 0) {
+                mode = 2;
+                distance = 0x20 | ((acc.distance - 1) << 2);
+                symbol = acc.yellow_car_static ? 0x60 : 0x40;
+            }
         }
     }
     if (failure) mode = 3;
@@ -330,7 +346,7 @@ bool canSendCruiseControl() {
     uint8_t frame[8] = {
         0,
         (uint8_t)(0xF0 | nextCounter(counter)),
-        marker, 0xE0, 0xE1, symbol,
+        marker, distance, 0xE1, symbol,
         (uint8_t)(set_speed & 0xFF), (uint8_t)(set_speed >> 8)
     };
     canSendCrc(0x289, frame, sizeof(frame), 0x82);
@@ -369,12 +385,41 @@ bool canSendTireStatus() {
     return true;
 }
 
+// Byte 2 low nibble: 0x08 solid red car (collision pre-warning), 0x0A blinking red car (take over).
+// It only shows with bits 4-5 = 00. Some values also raise "collision warning inactive".
 bool canSendAcc() {
     static uint8_t counter = 0;
-    uint8_t frame[6] = {0, (uint8_t)(0xF0 | counter), 0x5C, 0x70, 0x00, 0x00};
+    uint8_t warning = s_input.cruise.acc.red_car_blinking ? 0x0A : 0x5C;
+    uint8_t frame[6] = {0, (uint8_t)(0xF0 | counter), warning, 0x70, 0x00, 0x00};
     canSendCrc(0x33B, frame, sizeof(frame), 0x6B);
     counter += 4;
     if (counter > 0x0E) counter -= 0x0F;
+    return true;
+}
+
+// Camera (KAFAS) and HUD status. A cluster coded for them shows a camera fault without these.
+// Lane departure: byte 0 bit 0 has to toggle or the cluster flags it as not current. All zeros shows
+// nothing. Byte 0 = 0xA2 shows the lane assist arrows on both sides, byte 1 = 0x94 the lane markers.
+bool canSendLaneDeparture() {
+    static bool toggle = false;
+    toggle = !toggle;
+    uint8_t frame[8] = {(uint8_t)toggle, 0, 0, 0, 0, 0, 0, 0};
+    canSend(0x327, frame, sizeof(frame));
+    return true;
+}
+
+// Traffic sign recognition: all zeros is accepted, all 0xFF counts as an invalid signal.
+bool canSendTrafficSign() {
+    uint8_t frame[8] = {0};
+    canSend(0x287, frame, sizeof(frame));
+    return true;
+}
+
+// HUD status 2: needs the alive counter in byte 1. The cluster has no CRC fault for it.
+bool canSendHudStatus() {
+    static uint8_t counter = 0;
+    uint8_t frame[8] = {0, (uint8_t)(0xF0 | nextCounter(counter)), 0, 0, 0, 0, 0, 0};
+    canSendCrc(0x213, frame, sizeof(frame), 0x00);
     return true;
 }
 
@@ -805,6 +850,9 @@ void loop() {
             queuePush(canSendTirePressure);
             queuePush(canSendTireStatus);
             queuePush(canSendAcc);
+            queuePush(canSendLaneDeparture);
+            queuePush(canSendTrafficSign);
+            queuePush(canSendHudStatus);
             queuePush(canSendSafetyCounter);
             queuePush(canSendSteeringColumnButtons);
             queuePush(canSendGatewayAlive);
