@@ -408,9 +408,19 @@ bool canSendLaneDeparture() {
     return true;
 }
 
-// Traffic sign recognition: all zeros is accepted, all 0xFF counts as an invalid signal.
+// Traffic sign recognition. A cluster coded for it shows the sign in an on-board computer entry.
+// Byte 0: 1 speed limit, 2 end of the limit, higher bits show dashes. Byte 1: km/h / 5, 5-150 tested.
+// Byte 2 has to be non-zero or nothing shows. Bytes 3-7 don't change the limit sign. Random frames
+// also showed other sign shapes and "not available in this country", not mapped yet.
+// All zeros is accepted as no sign, all 0xFF counts as an invalid signal.
 bool canSendTrafficSign() {
     uint8_t frame[8] = {0};
+    if (s_input.speed_limit >= 5) {
+        uint16_t limit = s_input.speed_limit / 5;
+        frame[0] = 0x01;
+        frame[1] = limit > 0xFF ? 0xFF : (uint8_t)limit;
+        frame[2] = 0x01;
+    }
     canSend(0x287, frame, sizeof(frame));
     return true;
 }

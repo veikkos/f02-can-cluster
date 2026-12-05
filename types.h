@@ -179,4 +179,6 @@ struct SInput {
             bool red_car_blinking = false;
         } acc;
     } cruise;
+
+    uint16_t speed_limit = 0; // Traffic sign, km/h in steps of 5. 0: no sign
 };
