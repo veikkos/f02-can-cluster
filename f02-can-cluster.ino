@@ -358,6 +358,17 @@ bool canSendTirePressure() {
     return true;
 }
 
+// RDC tyre status. Clusters coded for real tyre pressure sensors (seen on a US one with 3003 byte 0
+// = 07 instead of 05) show the TPMS warning without it. With a static frame they raise "not
+// current" (E114A2), so the alive counter has to tick. The CRC constant is a guess: the cluster
+// has no CRC fault for it.
+bool canSendTireStatus() {
+    static uint8_t counter = 0;
+    uint8_t frame[8] = {0, (uint8_t)(0xF0 | nextCounter(counter)), 0, 0, 0, 0, 0, 0};
+    canSendCrc(0x368, frame, sizeof(frame), 0x00);
+    return true;
+}
+
 bool canSendAcc() {
     static uint8_t counter = 0;
     uint8_t frame[6] = {0, (uint8_t)(0xF0 | counter), 0x5C, 0x70, 0x00, 0x00};
@@ -792,6 +803,7 @@ void loop() {
         if (s_timers.canCounter % 10 == 7) {
             queuePush(canSendSeatbelt);
             queuePush(canSendTirePressure);
+            queuePush(canSendTireStatus);
             queuePush(canSendAcc);
             queuePush(canSendSafetyCounter);
             queuePush(canSendSteeringColumnButtons);
