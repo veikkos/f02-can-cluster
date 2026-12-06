@@ -171,6 +171,7 @@ static void serialParse() {
     s_input.doors.bonnet_open = flagsExt & (1UL << 8);
     s_input.bc_button         = flagsExt & (1UL << 9);
     s_input.coasting          = flagsExt & (1UL << 10);
+    s_input.speed_limit       = ((flagsExt >> 16) & 0xFF) * 5;
     if (s_input.bc_button) s_input.bc_pressed = true;
 
     s_input.fuel_injection   = parse_u16(&p[idx]); idx += 2;

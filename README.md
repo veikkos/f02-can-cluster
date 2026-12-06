@@ -19,6 +19,7 @@ _Click the image to see the gallery_
 - DSC and traction control lamps and messages
 - Cruise control with the set speed
 - Adaptive cruise control: distance bars, vehicle ahead and the take-over warning. The cluster has to be coded for ACC.
+- Speed limit sign from traffic sign recognition, shown in an on-board computer entry. The cluster has to be coded for it.
 - EfficientDynamics energy recovery
 - On-board computer (BC) button
 - Time and date
