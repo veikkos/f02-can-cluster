@@ -181,4 +181,9 @@ struct SInput {
     } cruise;
 
     uint16_t speed_limit = 0; // Traffic sign, km/h in steps of 5. 0: no sign
+
+    bool high_beam_assist = false; // High beam assistant active
+    bool lane_line_left = false;   // Lane camera sees a line on the left of the car
+    bool lane_line_right = false;  // and on the right
+    bool lane_camera = false;      // Lane camera available
 };

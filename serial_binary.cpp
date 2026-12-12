@@ -171,6 +171,10 @@ static void serialParse() {
     s_input.doors.bonnet_open = flagsExt & (1UL << 8);
     s_input.bc_button         = flagsExt & (1UL << 9);
     s_input.coasting          = flagsExt & (1UL << 10);
+    s_input.high_beam_assist  = flagsExt & (1UL << 11);
+    s_input.lane_line_left    = flagsExt & (1UL << 12);
+    s_input.lane_line_right   = flagsExt & (1UL << 13);
+    s_input.lane_camera       = flagsExt & (1UL << 14);
     s_input.speed_limit       = ((flagsExt >> 16) & 0xFF) * 5;
     if (s_input.bc_button) s_input.bc_pressed = true;
 

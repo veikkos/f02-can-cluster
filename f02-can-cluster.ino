@@ -279,9 +279,10 @@ bool canSendAmbientBrightness() {
     return true;
 }
 
-// High beam assistant status, no CRC. Byte 0 bit 1 shows the green "A", 0xFF is invalid.
+// High beam assistant status, no CRC. Byte 0 bit 1 shows the green "A", 0xFF is invalid. 0x01 is
+// off. The "A" is not in 0x21A, all of its bits were swept on the bench.
 bool canSendHighBeamAssist() {
-    static bool high_beam_assist = false;
+    bool high_beam_assist = s_input.ignition >= IG_ON && s_input.high_beam_assist;
 
     uint8_t frame[8] = {(uint8_t)(high_beam_assist ? 0x02 : 0x01), 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00};
     canSend(0x36A, frame, sizeof(frame));
@@ -399,11 +400,15 @@ bool canSendAcc() {
 
 // Camera (KAFAS) and HUD status. A cluster coded for them shows a camera fault without these.
 // Lane departure: byte 0 bit 0 has to toggle or the cluster flags it as not current. All zeros shows
-// nothing. Byte 0 = 0xA2 shows the lane assist arrows on both sides, byte 1 = 0x94 the lane markers.
+// nothing. Byte 1 = 0x94 shows the lane markers. Byte 0 arrows (checked on the bench, also parked):
+// 0x20 right arrow, 0x80 left arrow, 0xA0 both. 0xF0 0xFF turns everything off.
+// The markers show with the ignition on when the game has a lane camera, the arrows follow it.
 bool canSendLaneDeparture() {
     static bool toggle = false;
     toggle = !toggle;
-    uint8_t frame[8] = {(uint8_t)toggle, 0, 0, 0, 0, 0, 0, 0};
+    bool on = s_input.ignition >= IG_ON && s_input.lane_camera;
+    uint8_t status = (s_input.lane_line_left ? 0x80 : 0x00) | (s_input.lane_line_right ? 0x20 : 0x00);
+    uint8_t frame[8] = {(uint8_t)((on ? status : 0x00) | toggle), (uint8_t)(on ? 0x94 : 0x00), 0, 0, 0, 0, 0, 0};
     canSend(0x327, frame, sizeof(frame));
     return true;
 }

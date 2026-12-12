@@ -20,6 +20,7 @@ _Click the image to see the gallery_
 - Cruise control with the set speed
 - Adaptive cruise control: distance bars, vehicle ahead and the take-over warning. The cluster has to be coded for ACC.
 - Speed limit sign from traffic sign recognition, shown in an on-board computer entry. The cluster has to be coded for it.
+- High beam assistant "A" and lane departure markers and arrows, from the [driver_assistance_angelo234 fork](https://github.com/veikkos/driver_assistance_angelo234) in BeamNG. The cluster has to be coded for lane departure warning.
 - EfficientDynamics energy recovery
 - On-board computer (BC) button
 - Time and date
@@ -43,6 +44,7 @@ Known limitations:
 - [fatihcesur/bmw-f30-cluster-simhub](https://github.com/fatihcesur/bmw-f30-cluster-simhub)
 - [damienmaguire/BMW-F11-EV-Conversion](https://github.com/damienmaguire/BMW-F11-EV-Conversion)
 - [superwofy/E9X-M-CAN-Integration-Module](https://github.com/superwofy/E9X-M-CAN-Integration-Module)
+- xilax24: high beam assistant, lane camera and ACC tuning, tested on the bench
 - [F10 cluster bench write-up on DRIVE2](https://www.drive2.ru/l/716429133348870019/)
 - [emdzej/ediabasx-docs-sgbd](https://emdzej.github.io/ediabasx-docs-sgbd/)
 - The `M5_F10` firmware, author unknown
